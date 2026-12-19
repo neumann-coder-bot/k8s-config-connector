@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/containercluster-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
@@ -80,6 +81,7 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
         "imageGcLowThresholdPercent": 50,
         "imageMaximumGcAge": "1h0m0s",
         "imageMinimumGcAge": "1m0s",
+        "insecureKubeletReadonlyPortEnabled": false,
         "podPidsLimit": "1024"
       },
       "loggingConfig": {
@@ -961,6 +963,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/containercluster-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 
@@ -1745,6 +1748,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/containercluster-${uniqueId}?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
 

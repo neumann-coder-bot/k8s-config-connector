@@ -537,6 +537,11 @@ func schemaNodeConfig() *schema.Schema {
 								Optional:    true,
 								Description: `Defines the maximum age an image can be unused before it is garbage collected.`,
 							},
+							"insecure_kubelet_readonly_port_enabled": {
+								Type:        schema.TypeBool,
+								Optional:    true,
+								Description: `Enable or disable Kubelet read only port.`,
+							},
 						},
 					},
 				},
@@ -800,6 +805,12 @@ func schemaNodeConfig() *schema.Schema {
 							},
 						},
 					},
+				},
+				"flex_start": {
+					Type:        schema.TypeBool,
+					Optional:    true,
+					ForceNew:    true,
+					Description: `Enables Flex Start provisioning model for the node pool`,
 				},
 			},
 		},
@@ -1106,6 +1117,10 @@ func expandNodeConfig(v interface{}) *container.NodeConfig {
 		nc.WindowsNodeConfig = expandWindowsNodeConfig(v)
 	}
 
+	if v, ok := nodeConfig["flex_start"]; ok {
+		nc.FlexStart = v.(bool)
+	}
+
 	return nc
 }
 
@@ -1166,6 +1181,10 @@ func expandKubeletConfig(v interface{}) *container.NodeKubeletConfig {
 	}
 	if imageMaximumGcAge, ok := cfg["image_maximum_gc_age"]; ok {
 		kConfig.ImageMaximumGcAge = imageMaximumGcAge.(string)
+	}
+	if insecureKubeletReadonlyPortEnabled, ok := cfg["insecure_kubelet_readonly_port_enabled"]; ok {
+		kConfig.InsecureKubeletReadonlyPortEnabled = insecureKubeletReadonlyPortEnabled.(bool)
+		kConfig.ForceSendFields = append(kConfig.ForceSendFields, "InsecureKubeletReadonlyPortEnabled")
 	}
 	return kConfig
 }
@@ -1403,6 +1422,7 @@ func flattenNodeConfig(c *container.NodeConfig, v interface{}) []map[string]inte
 		"fast_socket":                        flattenFastSocket(c.FastSocket),
 		"resource_manager_tags":              flattenResourceManagerTags(c.ResourceManagerTags),
 		"windows_node_config":                flattenWindowsNodeConfig(c.WindowsNodeConfig),
+		"flex_start":                         c.FlexStart,
 	})
 
 	if len(c.OauthScopes) > 0 {
@@ -1421,6 +1441,7 @@ func isNodeConfigEmpty(c *container.NodeConfig) bool {
 		c.DiskType != "" ||
 		c.ImageType != "" ||
 		c.ServiceAccount != "" ||
+		c.FlexStart ||
 		len(c.OauthScopes) > 0 ||
 		len(c.Accelerators) > 0 ||
 		len(c.Labels) > 0 ||
@@ -1675,9 +1696,10 @@ func flattenKubeletConfig(c *container.NodeKubeletConfig) []map[string]interface
 			"pod_pids_limit":                  c.PodPidsLimit,
 			"image_gc_low_threshold_percent":  c.ImageGcLowThresholdPercent,
 			"image_gc_high_threshold_percent": c.ImageGcHighThresholdPercent,
-			"image_minimum_gc_age":            c.ImageMinimumGcAge,
-			"image_maximum_gc_age":            c.ImageMaximumGcAge,
-		})
+			"image_minimum_gc_age":                   c.ImageMinimumGcAge,
+			"image_maximum_gc_age":                   c.ImageMaximumGcAge,
+			"insecure_kubelet_readonly_port_enabled": c.InsecureKubeletReadonlyPortEnabled,
+			})
 	}
 	return result
 }
